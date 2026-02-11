@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "sre-readiness.fullname" . }}-nightcrawler
+  labels:
+    {{- include "sre-readiness.labels" . | nindent 4 }}
+    app.kubernetes.io/component: nightcrawler
+spec:
+  schedule: {{ .Values.nightcrawler.schedule | quote }}
+  concurrencyPolicy: {{ .Values.nightcrawler.concurrencyPolicy }}
+  failedJobsHistoryLimit: {{ .Values.nightcrawler.failedJobsHistoryLimit }}
+  successfulJobsHistoryLimit: {{ .Values.nightcrawler.successfulJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "sre-readiness.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: nightcrawler
+        spec:
+          serviceAccountName: {{ include "sre-readiness.serviceAccountName" . }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          restartPolicy: OnFailure
+          containers:
+            - name: nightcrawler
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python", "-m", "sre_readiness"]
+              args: ["crawl", "--score"]
+              env:
+                - name: EXECUTION_MODE
+                  value: "crawler"
+                {{- include "sre-readiness.commonEnv" . | nindent 16 }}
+              resources:
+                {{- toYaml .Values.nightcrawler.resources | nindent 16 }}

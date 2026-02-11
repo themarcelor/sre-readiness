@@ -1,0 +1,2 @@
+[console_scripts]
+sre-readiness = sre_readiness.main:main

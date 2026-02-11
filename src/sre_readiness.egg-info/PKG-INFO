@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: sre-readiness
+Version: 0.1.0
+Summary: SRE Production Readiness Automation Framework
+Requires-Python: >=3.9

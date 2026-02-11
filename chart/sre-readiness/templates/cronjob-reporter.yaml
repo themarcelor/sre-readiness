@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "sre-readiness.fullname" . }}-reporter
+  labels:
+    {{- include "sre-readiness.labels" . | nindent 4 }}
+    app.kubernetes.io/component: reporter
+spec:
+  schedule: {{ .Values.reporter.schedule | quote }}
+  concurrencyPolicy: {{ .Values.reporter.concurrencyPolicy }}
+  failedJobsHistoryLimit: {{ .Values.reporter.failedJobsHistoryLimit }}
+  successfulJobsHistoryLimit: {{ .Values.reporter.successfulJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "sre-readiness.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: reporter
+        spec:
+          serviceAccountName: {{ include "sre-readiness.serviceAccountName" . }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          restartPolicy: OnFailure
+          containers:
+            - name: reporter
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python", "-m", "sre_readiness"]
+              args: ["report"]
+              env:
+                - name: EXECUTION_MODE
+                  value: "reporter"
+                - name: SLACK_WEBHOOK_URL
+                  value: {{ .Values.reporter.slack.webhookUrl | quote }}
+                {{- include "sre-readiness.commonEnv" . | nindent 16 }}
+              resources:
+                {{- toYaml .Values.reporter.resources | nindent 16 }}

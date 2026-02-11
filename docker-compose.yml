@@ -1,0 +1,40 @@
+services:
+  # ── HTTP API ─────────────────────────────────────────────────────────
+  api:
+    build: .
+    command: ["serve"]
+    ports:
+      - "8080:8080"
+    environment:
+      EXECUTION_MODE: api
+      CATALOG_PATH: /app/sample_data/services.json
+      OTEL_METRICS_ENABLED: "false"
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+
+  # ── One-shot crawler ─────────────────────────────────────────────────
+  nightcrawler:
+    build: .
+    command: ["crawl", "--score"]
+    environment:
+      EXECUTION_MODE: crawler
+      CATALOG_PATH: /app/sample_data/services.json
+      OTEL_METRICS_ENABLED: "false"
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+    profiles:
+      - jobs
+
+  # ── One-shot reporter ────────────────────────────────────────────────
+  reporter:
+    build: .
+    command: ["report"]
+    environment:
+      EXECUTION_MODE: reporter
+      CATALOG_PATH: /app/sample_data/services.json
+      SLACK_WEBHOOK_URL: ""
+      OTEL_METRICS_ENABLED: "false"
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+    profiles:
+      - jobs

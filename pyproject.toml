@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sre-readiness"
+version = "0.1.0"
+description = "SRE Production Readiness Automation Framework"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+sre-readiness = "sre_readiness.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
